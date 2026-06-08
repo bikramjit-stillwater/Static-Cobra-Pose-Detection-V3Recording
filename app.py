@@ -94,10 +94,12 @@ def upload():
 def _serializable(d):
     """Convert paths to relative URLs the result page can fetch via /media/<path>."""
     out = dict(d)
-    for k in ("best_frame_path", "annotated_path"):
-        v = out.get(k)
+    # Map source path keys to the URL keys the result template expects.
+    url_key_map = {"best_frame_path": "best_frame_url", "annotated_path": "annotated_url"}
+    for src_key, url_key in url_key_map.items():
+        v = out.get(src_key)
         if v:
-            out[k + "_url"] = _media_url(v)
+            out[url_key] = _media_url(v)
     paths = out.get("step_image_paths") or {}
     out["step_image_urls"] = {k: _media_url(v) for k, v in paths.items() if v}
     return out
